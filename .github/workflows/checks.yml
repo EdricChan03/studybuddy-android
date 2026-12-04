@@ -35,8 +35,9 @@ jobs:
           app-keystore-password: ${{ secrets.APP_KEYSTORE_PASSWORD }}
           app-keystore-alias: ${{ secrets.APP_KEYSTORE_ALIAS }}
           app-keystore-alias-password: ${{ secrets.APP_KEYSTORE_ALIAS_PASSWORD }}
-          upload-name: Unit test results
-          upload-path: ./**/build/reports/testAllSuites/test-report/
+          skip-upload: true
+          # upload-name: Unit test results
+          # upload-path: ./**/build/reports/testAllSuites/test-report/
 
   dependencies:
     name: Check for dependency updates
