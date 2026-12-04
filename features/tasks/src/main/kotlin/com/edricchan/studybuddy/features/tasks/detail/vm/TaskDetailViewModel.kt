@@ -11,8 +11,9 @@ import androidx.navigation.toRoute
 import com.edricchan.studybuddy.core.settings.tasks.repo.TasksSettingsRepository
 import com.edricchan.studybuddy.features.tasks.R
 import com.edricchan.studybuddy.features.tasks.detail.data.TaskDetailData
-import com.edricchan.studybuddy.features.tasks.detail.data.impl.FirestoreTaskDetailData
 import com.edricchan.studybuddy.features.tasks.detail.data.state.TaskDetailState
+import com.edricchan.studybuddy.features.tasks.domain.detail.GetTaskDetailUseCase
+import com.edricchan.studybuddy.features.tasks.domain.detail.TaskDetailResult
 import com.edricchan.studybuddy.features.tasks.domain.model.TaskItem
 import com.edricchan.studybuddy.features.tasks.domain.repo.TaskRepository
 import com.edricchan.studybuddy.features.tasks.domain.repo.setCompletion
@@ -22,7 +23,11 @@ import com.edricchan.studybuddy.features.tasks.navigation.TaskDestination
 import com.edricchan.studybuddy.ui.common.SnackBarData
 import com.edricchan.studybuddy.ui.common.snackbar.SnackBarController
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -30,7 +35,7 @@ import javax.inject.Inject
 class TaskDetailViewModel @Inject constructor(
     private val repo: TaskRepository,
     private val settingsRepo: TasksSettingsRepository,
-    detailDataFactory: FirestoreTaskDetailData.Factory,
+    getTaskDetail: GetTaskDetailUseCase,
     savedState: SavedStateHandle,
     snackBarController: SnackBarController
 ) : ViewModel(), TaskDetailData, SnackBarController by snackBarController {
@@ -42,10 +47,19 @@ class TaskDetailViewModel @Inject constructor(
 
     override val currentTaskId: String = routeData.taskId
 
-    private val detailData =
-        detailDataFactory.create(selectedTaskId = routeData.taskId, coroutineScope = viewModelScope)
-
-    override val currentTaskStateFlow: StateFlow<TaskDetailState> by detailData::currentTaskStateFlow
+    override val currentTaskStateFlow: StateFlow<TaskDetailState> = getTaskDetail(currentTaskId)
+        .map {
+            when (it) {
+                TaskDetailResult.NotFound -> TaskDetailState.NoData
+                is TaskDetailResult.Success -> TaskDetailState.Success(it.item)
+            }
+        }
+        .catch { emit(TaskDetailState.Error(it)) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(),
+            initialValue = TaskDetailState.Loading
+        )
 
     suspend fun toggleCompleted(item: TaskItem) {
         repo.toggleCompleted(item)
