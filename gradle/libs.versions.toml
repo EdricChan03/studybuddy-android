@@ -259,4 +259,4 @@ wire = { id = "com.squareup.wire", version.ref = "wire" }
 
 aboutLibraries = { id = "com.mikepenz.aboutlibraries.plugin.android", version.ref = "aboutLibraries" }
 
-dependencyAnalysis = "com.autonomousapps.dependency-analysis:3.20.4"
+dependencyAnalysis = "com.autonomousapps.dependency-analysis:3.21.0"
