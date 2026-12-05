@@ -7,10 +7,10 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.edricchan.studybuddy.exts.common.TAG
+import com.edricchan.studybuddy.features.tasks.domain.list.GetPagedTasksUseCase
 import com.edricchan.studybuddy.features.tasks.domain.model.TaskItem
 import com.edricchan.studybuddy.features.tasks.domain.repo.TaskRepository
 import com.edricchan.studybuddy.features.tasks.domain.repo.toggleCompleted
-import com.edricchan.studybuddy.features.tasks.domain.usecase.GetPagedTasksUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel

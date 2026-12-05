@@ -1,4 +1,4 @@
-package com.edricchan.studybuddy.features.tasks.domain.usecase
+package com.edricchan.studybuddy.features.tasks.domain.list
 
 import androidx.paging.PagingData
 import com.edricchan.studybuddy.core.settings.tasks.repo.TasksSettingsRepository
