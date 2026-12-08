@@ -12,9 +12,10 @@ import androidx.compose.ui.text.fromHtml
  * Generic sealed hierarchy to hold textual data. Its main implementations are:
  * * [Str], which stores the [String] itself
  * * [Res], which stores a string resource
- * To retrieve the textual data, use the [asString] method.
+ * * [Annotated], which stores an [AnnotatedString]
  */
 sealed interface TextContent {
+    /** [TextContent] holding a [String]. */
     @JvmInline
     value class Str(val value: String) : TextContent {
         override fun asString(context: Context): String = value
@@ -25,6 +26,7 @@ sealed interface TextContent {
         override fun asAnnotatedString(): AnnotatedString = AnnotatedString(value)
     }
 
+    /** [TextContent] holding a [string resource][stringRes]. */
     @JvmInline
     value class Res(@field:StringRes val stringRes: Int) : TextContent {
         override fun asString(context: Context): String = context.getString(stringRes)
@@ -34,6 +36,17 @@ sealed interface TextContent {
         @Composable
         override fun asAnnotatedString(): AnnotatedString =
             AnnotatedString.fromHtml(stringResource(stringRes))
+    }
+
+    /** [TextContent] holding an [AnnotatedString]. */
+    data class Annotated(val value: AnnotatedString) : TextContent {
+        /** Gets the raw [AnnotatedString.text] of the given [annotated string][value]. */
+        override fun asString(context: Context): String = value.text
+
+        override fun asCharSequence(context: Context): CharSequence = value
+
+        @Composable
+        override fun asAnnotatedString(): AnnotatedString = value
     }
 
     /** Gets the non-styled variant of this content. */
