@@ -23,6 +23,8 @@ import com.edricchan.studybuddy.features.tasks.navigation.TaskDestination
 import com.edricchan.studybuddy.ui.common.SnackBarData
 import com.edricchan.studybuddy.ui.common.snackbar.SnackBarController
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
@@ -71,6 +73,7 @@ class TaskDetailViewModel @Inject constructor(
             try {
                 toggleCompleted(task)
             } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
                 showSnackBar(
                     if (!task.isCompleted) R.string.task_done_fail_msg
                     else R.string.task_undone_fail_msg,
@@ -110,6 +113,7 @@ class TaskDetailViewModel @Inject constructor(
                 hasPendingDelete = true
                 deleteTask()
             } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
                 showSnackBar(
                     R.string.task_delete_fail_msg,
                     SnackBarData.Duration.Long
@@ -133,6 +137,7 @@ class TaskDetailViewModel @Inject constructor(
             try {
                 toggleArchived(task)
             } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
                 showSnackBar(
                     if (task.isArchived) R.string.task_archive_fail_msg
                     else R.string.task_unarchive_fail_msg,
