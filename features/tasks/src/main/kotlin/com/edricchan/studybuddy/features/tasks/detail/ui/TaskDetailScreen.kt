@@ -98,7 +98,7 @@ fun TaskDetailScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     windowInsets: WindowInsets = WindowInsets.navigationBars,
-    viewModel: TaskDetailViewModel = hiltViewModel()
+    viewModel: TaskDetailViewModel
 ) {
     val taskState by viewModel.currentTaskStateFlow.collectAsStateWithLifecycle()
 
@@ -108,6 +108,24 @@ fun TaskDetailScreen(
         windowInsets = windowInsets,
         state = taskState,
         onCompletedChange = viewModel::onCompletedChange
+    )
+}
+
+@Composable
+fun TaskDetailScreen(
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    windowInsets: WindowInsets = WindowInsets.navigationBars,
+    selectedTaskId: String,
+    viewModel: TaskDetailViewModel = hiltViewModel<TaskDetailViewModel, TaskDetailViewModel.Factory> {
+        it.create(selectedTaskId)
+    }
+) {
+    TaskDetailScreen(
+        modifier = modifier,
+        contentPadding = contentPadding,
+        windowInsets = windowInsets,
+        viewModel = viewModel
     )
 }
 

@@ -7,12 +7,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.toRoute
 import com.edricchan.studybuddy.features.tasks.R
 import com.edricchan.studybuddy.features.tasks.common.ui.ConfirmDeleteTaskDialog
 import com.edricchan.studybuddy.features.tasks.detail.data.mapCurrentTask
 import com.edricchan.studybuddy.features.tasks.detail.data.state.TaskDetailState
 import com.edricchan.studybuddy.features.tasks.detail.ui.TaskDetailScreen
 import com.edricchan.studybuddy.features.tasks.detail.vm.TaskDetailViewModel
+import com.edricchan.studybuddy.features.tasks.navigation.TaskDestination
 import com.edricchan.studybuddy.features.tasks.navigation.navigateToEditTask
 import com.edricchan.studybuddy.ui.common.SnackBarData
 import com.edricchan.studybuddy.ui.common.fab.FabConfig
@@ -20,12 +22,22 @@ import com.edricchan.studybuddy.ui.common.fragment.ComposableFragment
 import com.edricchan.studybuddy.utils.androidx.core.menuProvider
 import com.google.android.material.bottomappbar.BottomAppBar
 import dagger.hilt.android.AndroidEntryPoint
+import dagger.hilt.android.lifecycle.withCreationCallback
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class TaskDetailFragment : ComposableFragment() {
-    private val viewModel by viewModels<TaskDetailViewModel>()
+    private val viewModel by viewModels<TaskDetailViewModel>(
+        extrasProducer = {
+            defaultViewModelCreationExtras.withCreationCallback<TaskDetailViewModel.Factory> {
+                it.create(
+                    navController.getBackStackEntry<TaskDestination.ViewTask>()
+                        .toRoute<TaskDestination.ViewTask>().taskId
+                )
+            }
+        }
+    )
 
     private fun onNavigateToEditTask(taskId: String = viewModel.currentTaskId) {
         navController.navigateToEditTask(taskId)

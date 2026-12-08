@@ -4,10 +4,8 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import com.edricchan.studybuddy.core.settings.tasks.repo.TasksSettingsRepository
 import com.edricchan.studybuddy.features.tasks.R
 import com.edricchan.studybuddy.features.tasks.detail.data.TaskDetailData
@@ -19,9 +17,11 @@ import com.edricchan.studybuddy.features.tasks.domain.repo.TaskRepository
 import com.edricchan.studybuddy.features.tasks.domain.repo.setCompletion
 import com.edricchan.studybuddy.features.tasks.domain.repo.toggleArchived
 import com.edricchan.studybuddy.features.tasks.domain.repo.toggleCompleted
-import com.edricchan.studybuddy.features.tasks.navigation.TaskDestination
 import com.edricchan.studybuddy.ui.common.SnackBarData
 import com.edricchan.studybuddy.ui.common.snackbar.SnackBarController
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -31,23 +31,25 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class TaskDetailViewModel @Inject constructor(
+@HiltViewModel(assistedFactory = TaskDetailViewModel.Factory::class)
+class TaskDetailViewModel @AssistedInject constructor(
     private val repo: TaskRepository,
     private val settingsRepo: TasksSettingsRepository,
+    @Assisted selectedTaskId: String,
     getTaskDetail: GetTaskDetailUseCase,
-    savedState: SavedStateHandle,
     snackBarController: SnackBarController
 ) : ViewModel(), TaskDetailData, SnackBarController by snackBarController {
+    @AssistedFactory
+    fun interface Factory {
+        fun create(selectedTaskId: String): TaskDetailViewModel
+    }
+
     private companion object {
         private const val TAG = "TaskDetailViewModel"
     }
 
-    private val routeData = savedState.toRoute<TaskDestination.ViewTask>()
-
-    override val currentTaskId: String = routeData.taskId
+    override val currentTaskId: String = selectedTaskId
 
     override val currentTaskStateFlow: StateFlow<TaskDetailState> = getTaskDetail(currentTaskId)
         .map {
