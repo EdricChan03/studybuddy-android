@@ -20,7 +20,7 @@ import kotlinx.coroutines.tasks.await
  * @return The contents of the Document at this [DocumentReference]
  * @see DocumentReference.get
  */
-suspend fun DocumentReference.getAsync(
+suspend fun DocumentReference.awaitGet(
     source: Source = Source.DEFAULT
 ): DocumentSnapshot = get(source).await()
 
@@ -37,6 +37,6 @@ suspend fun DocumentReference.getAsync(
  * @return The contents of the Document at this [DocumentReference]
  * @see DocumentReference.get
  */
-suspend fun CollectionReference.getAsync(
+suspend fun CollectionReference.awaitGet(
     source: Source = Source.DEFAULT
 ): QuerySnapshot = get(source).await()
