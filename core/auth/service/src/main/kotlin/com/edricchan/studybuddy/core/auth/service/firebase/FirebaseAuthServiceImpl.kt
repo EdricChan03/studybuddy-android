@@ -24,6 +24,8 @@ import com.edricchan.studybuddy.exts.firebase.auth.updateProfileAsync
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -83,14 +85,16 @@ class FirebaseAuthServiceImpl @Inject constructor(
             password = password
         ).user != null
 
-    private inline fun updateProfile(updateFn: (FirebaseUser) -> Unit): AuthService.UpdateProfileResult {
+    private suspend inline fun updateProfile(updateFn: (FirebaseUser) -> Unit): AuthService.UpdateProfileResult {
         val user = auth.currentUser ?: return AuthService.UpdateProfileResult.NotSignedIn
 
-        return runCatching { updateFn(user) }
-            .fold(
-                onSuccess = { AuthService.UpdateProfileResult.Success },
-                onFailure = AuthService.UpdateProfileResult::Error
-            )
+        return try {
+            updateFn(user)
+            AuthService.UpdateProfileResult.Success
+        } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
+            AuthService.UpdateProfileResult.Error(e)
+        }
     }
 
     override suspend fun updateEmail(newEmail: String): AuthService.UpdateProfileResult =
