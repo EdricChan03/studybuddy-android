@@ -14,13 +14,13 @@ import com.edricchan.studybuddy.core.auth.model.firebase.toUser
 import com.edricchan.studybuddy.core.auth.service.AuthService
 import com.edricchan.studybuddy.exts.common.TAG
 import com.edricchan.studybuddy.exts.firebase.auth.awaitCreateUserWithEmailAndPassword
+import com.edricchan.studybuddy.exts.firebase.auth.awaitDelete
 import com.edricchan.studybuddy.exts.firebase.auth.awaitSendPasswordResetEmail
 import com.edricchan.studybuddy.exts.firebase.auth.awaitSignInWithEmailAndPassword
+import com.edricchan.studybuddy.exts.firebase.auth.awaitUpdateEmail
+import com.edricchan.studybuddy.exts.firebase.auth.awaitUpdatePassword
+import com.edricchan.studybuddy.exts.firebase.auth.awaitUpdateProfile
 import com.edricchan.studybuddy.exts.firebase.auth.currentUserFlow
-import com.edricchan.studybuddy.exts.firebase.auth.deleteAsync
-import com.edricchan.studybuddy.exts.firebase.auth.updateEmailAsync
-import com.edricchan.studybuddy.exts.firebase.auth.updatePasswordAsync
-import com.edricchan.studybuddy.exts.firebase.auth.updateProfileAsync
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.CoroutineScope
@@ -98,16 +98,16 @@ class FirebaseAuthServiceImpl @Inject constructor(
     }
 
     override suspend fun updateEmail(newEmail: String): AuthService.UpdateProfileResult =
-        updateProfile { it.updateEmailAsync(newEmail) }
+        updateProfile { it.awaitUpdateEmail(newEmail) }
 
     override suspend fun updatePassword(newPassword: String): AuthService.UpdateProfileResult =
-        updateProfile { it.updatePasswordAsync(newPassword) }
+        updateProfile { it.awaitUpdatePassword(newPassword) }
 
     override suspend fun updateDisplayName(newName: String): AuthService.UpdateProfileResult =
-        updateProfile { it.updateProfileAsync { displayName = newName } }
+        updateProfile { it.awaitUpdateProfile { displayName = newName } }
 
     override suspend fun requestDelete(): AuthService.UpdateProfileResult = updateProfile {
-        it.deleteAsync()
+        it.awaitDelete()
     }
 
     override suspend fun requestPasswordReset(email: String) {

@@ -30,7 +30,7 @@ inline val FirebaseUserMetadata.lastSignInInstant: Instant
  * This method is an alias of `delete().await()`.
  * @see FirebaseUser.delete
  */
-suspend inline fun FirebaseUser.deleteAsync() {
+suspend inline fun FirebaseUser.awaitDelete() {
     delete().await()
 }
 
@@ -43,7 +43,7 @@ suspend inline fun FirebaseUser.deleteAsync() {
  * @param credential The credential to reauthenticate with.
  * @see FirebaseUser.reauthenticate
  */
-suspend inline fun FirebaseUser.reauthenticateAsync(credential: AuthCredential) {
+suspend inline fun FirebaseUser.awaitReauthenticate(credential: AuthCredential) {
     reauthenticate(credential).await()
 }
 
@@ -54,7 +54,7 @@ suspend inline fun FirebaseUser.reauthenticateAsync(credential: AuthCredential) 
  * This method is an alias of `reload().await()`.
  * @see FirebaseUser.reload
  */
-suspend inline fun FirebaseUser.reloadAsync() {
+suspend inline fun FirebaseUser.awaitReload() {
     reload().await()
 }
 
@@ -72,7 +72,7 @@ suspend inline fun FirebaseUser.reloadAsync() {
  * @param email The new email address.
  * @see FirebaseUser.updateEmail
  */
-suspend inline fun FirebaseUser.updateEmailAsync(email: String) {
+suspend inline fun FirebaseUser.awaitUpdateEmail(email: String) {
     verifyBeforeUpdateEmail(email).await()
 }
 
@@ -90,7 +90,7 @@ suspend inline fun FirebaseUser.updateEmailAsync(email: String) {
  * @param password The new password.
  * @see FirebaseUser.updatePassword
  */
-suspend inline fun FirebaseUser.updatePasswordAsync(password: String) {
+suspend inline fun FirebaseUser.awaitUpdatePassword(password: String) {
     updatePassword(password).await()
 }
 
@@ -102,7 +102,7 @@ suspend inline fun FirebaseUser.updatePasswordAsync(password: String) {
  * @param requestInit Configuration to be used to create a new [UserProfileChangeRequest].
  * @see FirebaseUser.updateProfile
  */
-suspend inline fun FirebaseUser.updateProfileAsync(
+suspend inline fun FirebaseUser.awaitUpdateProfile(
     requestInit: UserProfileChangeRequest.Builder.() -> Unit
 ) {
     updateProfile(userProfileChangeRequest(requestInit)).await()

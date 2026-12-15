@@ -15,7 +15,7 @@ import coil3.load
 import com.edricchan.studybuddy.core.auth.service.AuthService
 import com.edricchan.studybuddy.exts.android.showToast
 import com.edricchan.studybuddy.exts.common.TAG
-import com.edricchan.studybuddy.exts.firebase.auth.reloadAsync
+import com.edricchan.studybuddy.exts.firebase.auth.awaitReload
 import com.edricchan.studybuddy.exts.material.dialog.showMaterialAlertDialog
 import com.edricchan.studybuddy.features.auth.R
 import com.edricchan.studybuddy.features.auth.databinding.FragAccountInfoBinding
@@ -168,7 +168,7 @@ class AccountFragment :
                 SnackBarData.Duration.Short
             ).join()
             try {
-                user?.reloadAsync()
+                user?.awaitReload()
             } catch (e: Exception) {
                 Log.e(
                     TAG,
