@@ -35,7 +35,7 @@ class HelpViewModel @Inject constructor(
         helpArticles.value = HelpArticlesState.Loading
         withContext(Dispatchers.IO) {
             helpArticles.value = try {
-                // Ensure a delay of at least 500ms to prevent an instantaneous loading otherwise
+                // Ensure a delay of at most 500ms to prevent an instantaneous loading otherwise
                 (val value, val duration) =
                     measureTimedValue { repository.fetchHelpArticles().filterNot { it.isHidden } }
                 delay((0.5.seconds - duration).coerceAtLeast(Duration.ZERO))
