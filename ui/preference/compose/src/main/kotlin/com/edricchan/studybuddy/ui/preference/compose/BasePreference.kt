@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DividerDefaults
@@ -415,11 +416,67 @@ data class PreferenceColors(
         animateColorAsState(if (enabled) iconColor else disabledIconColor)
 }
 
+enum class PreferenceItemPosition {
+    /**
+     * Denotes a single preference item in a list of preferences.
+     *
+     * Note that this is equivalent to [Middle] when passed to [PreferenceDefaults.itemShape].
+     */
+    Single,
+
+    /** Denotes the first preference item in a list of preferences. */
+    First,
+
+    /** Denotes the middle preference items in a list of preferences. */
+    Middle,
+
+    /** Denotes the last preference item in a list of preferences. */
+    Last;
+
+    companion object {
+        fun fromIndex(index: Int, size: Int): PreferenceItemPosition = when {
+            size <= 1 -> Single
+            index == 0 -> First
+            index == size - 1 -> Last
+            else -> Middle
+        }
+    }
+}
+
 @Stable
 object PreferenceDefaults {
     /** Desired [Shape] to use when this [Preference] is used on its own. */
     @get:Composable
-    val itemShape: Shape get() = MaterialTheme.shapes.large
+    val itemShape: CornerBasedShape get() = MaterialTheme.shapes.large
+
+    /** Desired [Shape] to be used when this [Preference] is used in a list. */
+    @Composable
+    fun itemShape(
+        position: PreferenceItemPosition,
+        defaultShape: CornerBasedShape = MaterialTheme.shapes.extraSmall
+    ): Shape {
+        val overrideShape = itemShape
+
+        return remember(position, defaultShape) {
+            when (position) {
+                PreferenceItemPosition.First -> {
+                    defaultShape.copy(
+                        topStart = overrideShape.topStart,
+                        topEnd = overrideShape.topEnd,
+                    )
+                }
+
+                PreferenceItemPosition.Last -> {
+                    defaultShape.copy(
+                        bottomStart = overrideShape.bottomStart,
+                        bottomEnd = overrideShape.bottomEnd,
+                    )
+                }
+
+                else -> defaultShape
+            }
+        }
+    }
 
     /** Desired [Shape] to use when this [Preference] is used in a [PreferenceCategory]. */
     val categoryItemShape: Shape = RoundedCornerShape(2.dp)
