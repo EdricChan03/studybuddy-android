@@ -7,6 +7,7 @@ import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CredentialOption
 import androidx.credentials.exceptions.ClearCredentialException
+import com.edricchan.studybuddy.core.auth.credentials.createPasswordCredential
 import com.edricchan.studybuddy.core.auth.credentials.signInWithGoogleCredentials
 import com.edricchan.studybuddy.core.auth.model.User
 import com.edricchan.studybuddy.core.auth.model.firebase.collectAsAuthState
@@ -80,11 +81,18 @@ class FirebaseAuthServiceImpl @Inject constructor(
         credentialManager = credentialManager
     ).user != null
 
-    override suspend fun register(email: String, password: String): Boolean =
-        auth.awaitCreateUserWithEmailAndPassword(
+    context(@UiContext context: Context)
+    override suspend fun register(email: String, password: String): Boolean {
+        context.createPasswordCredential(
+            email = email,
+            password = password,
+            credentialManager = credentialManager
+        )
+        return auth.awaitCreateUserWithEmailAndPassword(
             email = email,
             password = password
         ).user != null
+    }
 
     private suspend inline fun updateProfile(updateFn: (FirebaseUser) -> Unit): AuthService.UpdateProfileResult {
         val user = auth.currentUser ?: return AuthService.UpdateProfileResult.NotSignedIn

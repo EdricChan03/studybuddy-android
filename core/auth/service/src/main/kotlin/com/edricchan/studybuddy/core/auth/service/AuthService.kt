@@ -56,6 +56,7 @@ interface AuthService {
      * Registers a user with the given [email] and [password].
      * @return Whether the operation was successful.
      */
+    context(@UiContext context: Context)
     suspend fun register(email: String, password: String): Boolean
 
     //#region Update operations
