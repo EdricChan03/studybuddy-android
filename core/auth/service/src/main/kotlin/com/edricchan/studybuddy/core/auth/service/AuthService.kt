@@ -47,7 +47,8 @@ interface AuthService {
      * @receiver A UI [Context] for showing the sign in dialog.
      * @return Whether the operation was successful.
      */
-    suspend fun @receiver:UiContext Context.signInWithGoogle(
+    context(@UiContext context: Context)
+    suspend fun signInWithGoogle(
         credentialOptions: List<CredentialOption>
     ): Boolean
 

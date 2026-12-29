@@ -71,10 +71,11 @@ class FirebaseAuthServiceImpl @Inject constructor(
     override suspend fun signIn(email: String, password: String): Boolean =
         auth.awaitSignInWithEmailAndPassword(email, password).user != null
 
-    override suspend fun @receiver:UiContext Context.signInWithGoogle(
+    context(@UiContext context: Context)
+    override suspend fun signInWithGoogle(
         credentialOptions: List<CredentialOption>
     ): Boolean = auth.signInWithGoogleCredentials(
-        context = this,
+        context = context,
         credentialOptions = credentialOptions,
         credentialManager = credentialManager
     ).user != null
