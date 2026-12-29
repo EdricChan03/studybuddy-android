@@ -68,7 +68,7 @@ class RegisterFragment : ViewBindingFragment<FragRegisterBinding>(FragRegisterBi
 
     private fun register(email: String, password: String) = lifecycleScope.launch {
         try {
-            authService.register(email = email, password = password)
+            context(requireContext()) { authService.register(email = email, password = password) }
             binding.progressBar.isVisible = false
             navController.navigateToLogin()
         } catch (e: Exception) {
