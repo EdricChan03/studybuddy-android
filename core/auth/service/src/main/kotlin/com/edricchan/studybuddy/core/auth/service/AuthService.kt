@@ -2,7 +2,10 @@ package com.edricchan.studybuddy.core.auth.service
 
 import android.content.Context
 import androidx.annotation.UiContext
+import androidx.credentials.Credential
 import androidx.credentials.CredentialOption
+import androidx.credentials.GetPasswordOption
+import com.edricchan.studybuddy.core.auth.credentials.googleIdOption
 import com.edricchan.studybuddy.core.auth.model.User
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -50,6 +53,20 @@ interface AuthService {
     context(@UiContext context: Context)
     suspend fun signInWithGoogle(
         credentialOptions: List<CredentialOption>
+    ): Boolean
+
+    /**
+     * Retrieves a credential to be used with the given [credentialOptions]
+     * to [sign in with][signInWithCredential].
+     */
+    context(@UiContext context: Context)
+    suspend fun signInWithCredentials(
+        credentialOptions: List<CredentialOption> = getDefaultCredentialOptions(context)
+    ): Boolean
+
+    /** Signs in the user via the given Credential Manager's [credential]. */
+    suspend fun signInWithCredential(
+        credential: Credential
     ): Boolean
 
     /**
@@ -114,4 +131,11 @@ interface AuthService {
     /** Requests for a password reset for the given [email]. */
     suspend fun requestPasswordReset(email: String)
     //#endregion
+
+    companion object {
+        fun getDefaultCredentialOptions(context: Context) = listOf(
+            context.googleIdOption,
+            GetPasswordOption()
+        )
+    }
 }
