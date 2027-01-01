@@ -9,18 +9,16 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.credentials.Credential
 import androidx.credentials.GetCredentialRequest
-import androidx.credentials.GetPasswordOption
 import androidx.credentials.PendingGetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.pendingGetCredentialRequest
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import com.edricchan.studybuddy.core.auth.credentials.asGoogleIdTokenCredential
 import com.edricchan.studybuddy.core.auth.credentials.googleBtnOption
 import com.edricchan.studybuddy.core.auth.credentials.signInWithGoogleCredentials
+import com.edricchan.studybuddy.core.auth.service.AuthService
 import com.edricchan.studybuddy.exts.common.TAG
 import com.edricchan.studybuddy.exts.firebase.auth.awaitSignInWithEmailAndPassword
-import com.edricchan.studybuddy.exts.firebase.auth.awaitSignInWithGoogle
 import com.edricchan.studybuddy.exts.material.textfield.inputValue
 import com.edricchan.studybuddy.features.auth.R
 import com.edricchan.studybuddy.features.auth.databinding.FragLoginBinding
@@ -41,6 +39,9 @@ import javax.inject.Inject
 class LoginFragment : ViewBindingFragment<FragLoginBinding>(FragLoginBinding::inflate) {
     @Inject
     lateinit var auth: FirebaseAuth
+
+    @Inject
+    lateinit var authService: AuthService
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -74,7 +75,7 @@ class LoginFragment : ViewBindingFragment<FragLoginBinding>(FragLoginBinding::in
 
             PendingGetCredentialRequest(
                 request = GetCredentialRequest(
-                    listOf(GetPasswordOption())
+                    AuthService.getDefaultCredentialOptions(requireContext())
                 ),
                 callback = {
                     signInWithCredential(it.credential)
@@ -123,7 +124,7 @@ class LoginFragment : ViewBindingFragment<FragLoginBinding>(FragLoginBinding::in
         credential: Credential
     ) {
         lifecycleScope.launch {
-            auth.awaitSignInWithGoogle(credential.asGoogleIdTokenCredential())
+            authService.signInWithCredential(credential)
         }
     }
 
